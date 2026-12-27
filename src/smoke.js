@@ -40,13 +40,24 @@ module.exports = async function runSmoke(win, fs, outPath) {
       log('搜索无结果时空状态提示', $('recordsBox').textContent.includes('没有找到相关内容'), 'ok');
       $('searchInput').value = '';
 
-      // 5. 在线接口失败时的错误提示与降级入口（模拟无 Key 的在线请求）
+      // 5. 在线接口失败路径：配置不可达地址，验证错误提示与一键降级
       switchView('capture');
+      await API.setSetting('apiKey', 'smoke-test-key');
+      await API.setSetting('baseUrl', 'http://127.0.0.1:9');
       $('captureInput').value = '打车 30';
       await doParse(false);
-      await wait(300);
+      await wait(600);
       const fb1 = $('parseFeedback');
-      log('接口/未配置时的错误反馈', fb1.className.includes('error') || fb1.className.includes('info'), fb1.textContent.trim().slice(0, 90));
+      log('接口失败时的错误提示', fb1.className.includes('error') && fb1.textContent.includes('AI 接口调用失败'), fb1.textContent.trim().slice(0, 110));
+      log('提供一键本地降级入口', !!$('lnkFallback'), '输入内容保留=' + ($('captureInput').value === '打车 30'));
+      if ($('lnkFallback')) {
+        $('lnkFallback').click();
+        await wait(600);
+        log('降级后可继续解析', state.parseItems.length >= 1, JSON.stringify(state.parseItems));
+      }
+      await API.setSetting('apiKey', '');
+      await API.setSetting('baseUrl', 'https://api.deepseek.com');
+      state.parseItems = [];
 
       // 6. 本地洞察
       switchView('dashboard');

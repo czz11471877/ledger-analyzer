@@ -479,6 +479,18 @@ function createWindow() {
       if (process.env.APP_SMOKE) {
         await require('./smoke')(win, fs, process.env.APP_SMOKE);
       }
+      // 可选多视图截图：格式 "dashboard:路径.png,capture:路径.png"
+      if (process.env.APP_SHOTS) {
+        for (const spec of process.env.APP_SHOTS.split(',')) {
+          const parts = spec.split(':');
+          const view = parts[0], file = parts.slice(1).join(':');
+          if (!view || !file) continue;
+          await win.webContents.executeJavaScript(`switchView('${view}')`, true);
+          await new Promise(r => setTimeout(r, 700));
+          const img = await win.webContents.capturePage();
+          fs.writeFileSync(file, img.toPNG());
+        }
+      }
     } catch (e) { console.error('verification failed', e); }
   }, 1800));
 }

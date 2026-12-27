@@ -1,0 +1,57 @@
+{
+  "steps": [
+    {
+      "name": "空输入校验",
+      "pass": true,
+      "detail": "请先输入消费描述，例如「周二食堂午饭 18.5，顺手买了杯奶茶 12，公交 6 块」"
+    },
+    {
+      "name": "本地智能解析拆出多笔",
+      "pass": true,
+      "detail": "[{\"amount\":23.5,\"category\":\"餐饮\",\"occurred_at\":\"2026-12-27\",\"note\":\"测试午饭\"},{\"amount\":4,\"category\":\"交通\",\"occurred_at\":\"2026-12-27\",\"note\":\"公交\"}]"
+    },
+    {
+      "name": "解析结果写入本地数据库",
+      "pass": true,
+      "detail": "count=15"
+    },
+    {
+      "name": "明细可检索到新记录",
+      "pass": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "搜索无结果时空状态提示",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "接口失败时的错误提示",
+      "pass": true,
+      "detail": "AI 接口调用失败：fetch failed。可 改用本地智能解析，输入内容已保留。"
+    },
+    {
+      "name": "提供一键本地降级入口",
+      "pass": true,
+      "detail": "输入内容保留=true"
+    },
+    {
+      "name": "降级后可继续解析",
+      "pass": true,
+      "detail": "[{\"amount\":30,\"category\":\"交通\",\"occurred_at\":\"2026-12-27\",\"note\":\"打车\"}]"
+    },
+    {
+      "name": "AI 消费洞察生成",
+      "pass": true,
+      "detail": "▸本月共支出 614.20 元，比上月少 205.80 元。▸购物占比最高（39.1%，239.90 元，1 笔），是本月主要开销。▸记录越连续，洞察越准确；建议每天随手记一笔。\n    来源：本地统计洞察（离线降级） · 已保存到本地 a"
+    },
+    {
+      "name": "冒烟测试数据已清理",
+      "pass": true,
+      "detail": "count=13"
+    }
+  ],
+  "ok": true,
+  "before": 13,
+  "after": 13
+}
