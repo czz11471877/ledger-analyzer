@@ -1,0 +1,47 @@
+{
+  "name": "ledger-analyzer",
+  "version": "1.0.0",
+  "description": "个人账单分析器 - 《数智编程技术基础及应用》个人标志性成果",
+  "author": "陈志洲",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "sql.js": "1.17.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "edu.whut.chenzhizhou.ledger",
+    "productName": "个人账单分析器",
+    "copyright": "Copyright 2026 陈志洲",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "node_modules/sql.js/dist/sql-wasm.wasm",
+      "node_modules/sql.js/dist/sql-wasm.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "个人账单分析器"
+    }
+  }
+}
