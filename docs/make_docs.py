@@ -123,7 +123,7 @@ md(d, """
 
 **五、源码与视频**
 
-源码：本地 Git 仓库 `ledger-app/`（可推送至 GitHub 后在此补链接），提交记录含 v0.1.0、v0.2.0、v0.3.0 三轮迭代与对应标签；目录结构为 src/main.js（主进程/数据库/AI）、src/preload.js（IPC 白名单）、src/renderer/（界面、图表、AI 交互、视图与启动）、docs/（本文档、AI 使用说明、演示脚本）、package.json（依赖与打包配置）。
+源码：GitHub 公开仓库 https://github.com/czz11471877/ledger-analyzer （本地目录 `ledger-app/`），提交记录含 v0.1.0、v0.2.0、v0.3.0 三轮迭代与对应标签，三个标签均已推送至远端；目录结构为 src/main.js（主进程/数据库/AI）、src/preload.js（IPC 白名单）、src/renderer/（界面、图表、AI 交互、视图与启动）、docs/（本文档、AI 使用说明、演示脚本）、package.json（依赖与打包配置）。
 
 演示视频：3 分钟以内，本人出声讲解，从安装开始完整演示主线并含一个失败场景；分镜脚本见 `docs/演示视频脚本.md`，视频文件由本人录制后在此补链接。
 
