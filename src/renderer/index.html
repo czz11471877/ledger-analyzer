@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <title>个人账单分析器</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">账</div>
+      <div>
+        <div class="brand-name">个人账单分析器</div>
+        <div class="brand-sub">Ledger Analyzer · v1.0</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>总览</button>
+      <button class="nav-item" data-view="capture"><span class="nav-icon">✎</span>快速记账</button>
+      <button class="nav-item" data-view="records"><span class="nav-icon">☰</span>账单明细</button>
+      <button class="nav-item" data-view="budget"><span class="nav-icon">◈</span>预算设置</button>
+      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>设置</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="status-dot" id="statusDot"></div>
+      <div>
+        <div class="status-title" id="statusTitle">本地数据库已连接</div>
+        <div class="status-sub" id="statusSub">数据仅保存在本机</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">总览</h1>
+        <p id="pageDesc">这个月，钱都花在哪了</p>
+      </div>
+      <div class="topbar-right">
+        <select id="monthPicker" class="month-picker" aria-label="选择月份"></select>
+        <button class="btn btn-primary" id="btnQuickAdd">＋ 记一笔</button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+      <!-- 总览 -->
+      <section class="view active" id="view-dashboard">
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>支出构成</h2><span class="tag" id="donutTag">本月</span></div>
+            <div id="donutBox" class="chart-box"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>近 6 个月趋势</h2><span class="tag">按月汇总</span></div>
+            <div id="trendBox" class="chart-box"></div>
+          </div>
+        </div>
+        <div class="card insight-card">
+          <div class="card-head">
+            <h2>AI 消费洞察</h2>
+            <button class="btn btn-ghost btn-sm" id="btnInsight">生成洞察</button>
+          </div>
+          <div id="insightBox"></div>
+        </div>
+      </section>
+
+      <!-- 快速记账 -->
+      <section class="view" id="view-capture">
+        <div class="card capture-card">
+          <div class="card-head"><h2>说一句话，自动记多笔</h2><span class="tag" id="aiModeTag">AI 解析</span></div>
+          <p class="hint">例如：周二食堂午饭 18.5，顺手买了杯奶茶 12，公交 6 块。AI 会自动拆出金额、分类与日期。</p>
+          <textarea id="captureInput" class="textarea" rows="3" placeholder="在这里输入这一笔或几笔消费……"></textarea>
+          <div class="capture-actions">
+            <button class="btn btn-primary" id="btnParse">✦ AI 解析</button>
+            <button class="btn btn-ghost" id="btnManual">手动录入</button>
+            <span class="sample-link" id="btnSampleInput">填入示例</span>
+          </div>
+          <div id="parseFeedback" class="feedback"></div>
+        </div>
+        <div class="card" id="previewCard" hidden>
+          <div class="card-head">
+            <h2>解析结果 · 逐条确认</h2>
+            <span class="tag" id="previewTag"></span>
+          </div>
+          <div id="previewList" class="preview-list"></div>
+          <div class="preview-foot">
+            <span id="previewTotal" class="preview-total"></span>
+            <div>
+              <button class="btn btn-ghost" id="btnParseClear">清空</button>
+              <button class="btn btn-primary" id="btnSaveParsed">保存全部</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="manualCard" hidden>
+          <div class="card-head"><h2>手动录入一笔</h2><span class="tag">不经过 AI</span></div>
+          <div class="form-grid">
+            <label>金额（元）<input id="mAmount" type="number" step="0.01" min="0.01" placeholder="0.00"></label>
+            <label>日期<input id="mDate" type="date"></label>
+            <label>分类<select id="mCategory"></select></label>
+            <label>备注<input id="mNote" type="text" maxlength="40" placeholder="例如：食堂午饭"></label>
+          </div>
+          <div class="capture-actions">
+            <button class="btn btn-primary" id="btnSaveManual">保存</button>
+            <button class="btn btn-ghost" id="btnCancelManual">取消</button>
+          </div>
+          <div id="manualFeedback" class="feedback"></div>
+        </div>
+      </section>
+
+      <!-- 账单明细 -->
+      <section class="view" id="view-records">
+        <div class="card">
+          <div class="card-head">
+            <h2>账单明细</h2>
+            <div class="head-actions">
+              <input id="searchInput" class="input" type="search" placeholder="搜索备注或分类">
+              <select id="filterCat" class="input select"></select>
+              <button class="btn btn-ghost btn-sm" id="btnExport">导出 CSV</button>
+            </div>
+          </div>
+          <div id="recordsBox"></div>
+        </div>
+      </section>
+
+      <!-- 预算设置 -->
+      <section class="view" id="view-budget">
+        <div class="card">
+          <div class="card-head">
+            <h2>分类月预算</h2>
+            <button class="btn btn-primary btn-sm" id="btnAddBudget">＋ 新增预算</button>
+          </div>
+          <p class="hint">达到 80% 或超出预算时，保存账单后会通过系统通知提醒。</p>
+          <div id="budgetBox"></div>
+        </div>
+        <div class="card" id="budgetFormCard" hidden>
+          <div class="card-head"><h2 id="budgetFormTitle">新增预算</h2></div>
+          <div class="form-grid">
+            <label>月份<input id="bMonth" type="month"></label>
+            <label>分类<select id="bCategory"></select></label>
+            <label>上限（元）<input id="bLimit" type="number" step="1" min="0"></label>
+          </div>
+          <div class="capture-actions">
+            <button class="btn btn-primary" id="btnSaveBudget">保存</button>
+            <button class="btn btn-ghost" id="btnCancelBudget">取消</button>
+          </div>
+          <div id="budgetFeedback" class="feedback"></div>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="view" id="view-settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>AI 接口配置</h2><span class="tag" id="cfgTag"></span></div>
+            <p class="hint">兼容 OpenAI Chat Completions 格式的服务（DeepSeek、通义、OpenAI 等）。不填 API Key 也能用，会自动进入本地智能解析模式。</p>
+            <div class="form-stack">
+              <label>接口地址 Base URL<input id="sBaseUrl" class="input" placeholder="https://api.deepseek.com"></label>
+              <label>模型名<input id="sModel" class="input" placeholder="deepseek-chat"></label>
+              <label>API Key<input id="sApiKey" class="input" type="password" placeholder="留空则使用本地智能解析"></label>
+              <label class="switch-row"><input type="checkbox" id="sOffline"> 始终使用本地智能解析（离线优先）</label>
+            </div>
+            <div class="capture-actions">
+              <button class="btn btn-primary" id="btnSaveCfg">保存配置</button>
+              <button class="btn btn-ghost" id="btnTestCfg">测试连接</button>
+            </div>
+            <div id="cfgFeedback" class="feedback"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>本地数据管理</h2><span class="tag">全部在本机</span></div>
+            <div class="info-list" id="appInfoBox"></div>
+            <div class="capture-actions">
+              <button class="btn btn-ghost" id="btnBackup">备份数据库</button>
+              <button class="btn btn-ghost" id="btnRestore">恢复备份</button>
+              <button class="btn btn-ghost danger" id="btnClearSample">清空示例数据</button>
+            </div>
+            <div id="dataFeedback" class="feedback"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>关于与已知限制</h2></div>
+          <p class="hint">《数智编程技术基础及应用》个人标志性成果 · 作者：陈志洲。桌面应用使用本地 SQLite 数据库、本地文件导出与系统通知；AI 解析支持在线大模型与本地统计分类降级。已知限制：在线解析需自行配置 API Key；本地解析对极端口语或含多个日期的长句可能有偏差，可在解析结果中逐条修改后再保存。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="overlay" id="onboarding" hidden>
+  <div class="onboard-card">
+    <div class="onboard-mark">账</div>
+    <h2>欢迎使用个人账单分析器</h2>
+    <p>一句话记账，AI 自动拆出金额、分类和日期，数据全部保存在这台电脑上。已为你准备了一组示例数据，可以先体验统计与洞察，再随时清空。</p>
+    <div class="onboard-steps">
+      <div><b>① 说一句话</b><span>在「快速记账」输入消费描述</span></div>
+      <div><b>② 确认入库</b><span>逐条核对 AI 的解析结果</span></div>
+      <div><b>③ 看图复盘</b><span>回到总览查看构成与趋势</span></div>
+    </div>
+    <button class="btn btn-primary" id="btnOnboardStart">开始使用</button>
+  </div>
+</div>
+
+<div class="overlay" id="modal" hidden>
+  <div class="modal-card">
+    <div class="card-head"><h2 id="modalTitle">编辑</h2></div>
+    <div id="modalBody"></div>
+    <div class="capture-actions">
+      <button class="btn btn-primary" id="btnModalOk">保存</button>
+      <button class="btn btn-ghost" id="btnModalCancel">取消</button>
+    </div>
+    <div id="modalFeedback" class="feedback"></div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/views.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
